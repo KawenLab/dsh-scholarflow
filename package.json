@@ -1,0 +1,25 @@
+{
+  "name": "dsh-scholarflow",
+  "version": "0.1.0",
+  "repository": {"type":"git","url":"git+https://github.com/KawenLab/dsh-scholarflow.git"},
+  "homepage": "https://github.com/KawenLab/dsh-scholarflow",
+  "description": "ScholarFlow for DSH — read RSS and Atom paper briefs, ask about one paper and compare evidence across a ReviewLab collection.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "README.md"],
+  "keywords": ["dsh-plugin", "deepseek-harness", "literature", "rss", "research"],
+  "scripts": {"test": "node --test test/*.test.js"},
+  "dsh": {
+    "bundle": {"patch": "./cordis.patch.yml"},
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-sidebar-right", "@deepseek-ai/dsh-client-ui-session"]
+    }
+  }
+}
