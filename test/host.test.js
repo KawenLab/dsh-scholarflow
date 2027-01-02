@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {ask, apply, fetchFeed} from '../index.js'
+import {ask, apply, extractProfile, fetchFeed} from '../index.js'
 
 const question = '比较两张表的结论'
 const papers = [{title:'样本一',text:'只见摘要'}, {title:'样本二',text:'表 2'}]
@@ -84,4 +84,33 @@ test('plugin uses the DSH API channel and rejects foreign or unmarked requests',
   assert.equal(ctx.calls.length,1)
   dispose()
   assert.equal(route,null)
+})
+
+test('extracts a bounded editable research profile',async()=>{
+  const ctx=runtime([{type:'text-delta',text:'```json\n'+JSON.stringify({
+    interests:[
+      {name:' 蛋白设计 ',keywords:'protein, 蛋白质, protein design',exclude:'ecology',weight:9},
+      {name:'',keywords:'ignored'},
+      {name:'病毒学',keywords:'virus, 病毒',weight:2}
+    ],
+    exclude:'ecology'
+  })+'\n```'}])
+  const result=await extractProfile(ctx,{description:'我研究蛋白设计和病毒学'},new AbortController().signal)
+  assert.equal(result.interests.length,2)
+  assert.equal(result.interests[0].name,'蛋白设计')
+  assert.equal(result.interests[0].weight,5)
+  assert.equal(result.interests[1].weight,2)
+  assert.equal(result.exclude,'ecology')
+  assert.equal(ctx.calls[0].maxTokens,800)
+})
+
+test('rejects invalid profile extraction requests and output',async()=>{
+  const ctx=runtime([])
+  await assert.rejects(extractProfile(ctx,{description:''},new AbortController().signal),/1–4000/)
+  await assert.rejects(extractProfile(ctx,{description:'x'.repeat(4001)},new AbortController().signal),/1–4000/)
+  const bad=runtime([{type:'text-delta',text:'not json'}])
+  await assert.rejects(extractProfile(bad,{description:'研究兴趣'},new AbortController().signal),/未返回可用/)
+  const empty=runtime([{type:'text-delta',text:'{"interests":[]}'}])
+  await assert.rejects(extractProfile(empty,{description:'研究兴趣'},new AbortController().signal),/未生成有效/)
+  assert.equal(ctx.calls.length,0)
 })

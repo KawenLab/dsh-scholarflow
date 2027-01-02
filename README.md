@@ -1,38 +1,101 @@
-# ScholarFlow for DSH
+# ScholarFlow for DSH · 0.3.0-beta.1
 
-在 DeepSeek Harness Web 的右侧栏订阅期刊、速读单篇文献，并在 ReviewLab 中对照多篇论文的证据。
+在 DeepSeek Harness Web 的右侧栏订阅期刊、按研究方向个性化阅读文献、速读单篇论文，并在 ReviewLab 中对照多篇论文的证据。
 
-ScholarFlow brings RSS and Atom reading lists, temporary paper chats and scoped comparisons into the DSH Web sidebar. It uses the host's default model when you request an answer.
+ScholarFlow brings personalized RSS and Atom reading lists, temporary paper chats and scoped comparisons into the DSH Web sidebar. It learns from explicit and implicit reading feedback across paper batches and uses the host's default model when you request an answer.
 
-## 安装
+## 体验版安装
 
-已在 DSH Web `0.2.2-rc.5` 和 `0.4.0-rc.2` 验证安装、侧栏加载和订阅刷新。已配置 DSH Web 的用户可直接从 GitHub Release 安装，随后重启对应实例。
-
-```sh
-dsh plugin --profile web add https://github.com/KawenLab/dsh-scholarflow/releases/download/v0.1.0/dsh-scholarflow-0.1.0.tgz
-```
-
-也可以[下载安装包](https://github.com/KawenLab/dsh-scholarflow/releases/download/v0.1.0/dsh-scholarflow-0.1.0.tgz)，在文件所在目录运行以下命令。
+在体验包所在目录执行以下命令，并重新启动对应的 DSH Web 实例。旧版用户继续使用同一浏览器、地址和端口即可读取原有专题。
 
 ```sh
-dsh plugin --profile web add ./dsh-scholarflow-0.1.0.tgz
-dsh --profile web
+dsh plugin --profile scholarflow add ./dsh-scholarflow-0.3.0-beta.1.tgz
+dsh --profile scholarflow
 ```
 
 首次试用也可创建独立配置。下方第一行仅在 `scholarflow` 配置尚未创建时运行，重复执行会重置同名配置。
 
 ```sh
 dsh --profile scholarflow --from-default-profile web --dump-config
-dsh plugin --profile scholarflow add ./dsh-scholarflow-0.1.0.tgz
+dsh plugin --profile scholarflow add ./dsh-scholarflow-0.3.0-beta.1.tgz
 dsh --profile scholarflow
 ```
 
-打开右侧栏，在「开始」中选择 **ScholarFlow**。保持相同的浏览器、地址和端口即可继续使用本地专题。插件发布包包含预构建的客户端和宿主代码，安装时无需另外安装 Python 或其他文献插件。
+打开右侧栏，在「开始」中选择 **ScholarFlow**。本版保留「深读」「ReviewLab」「评测」，并升级了「简报」和「订阅」中的个性化推荐。若需回退，可以在同一配置安装 [v0.1.0](https://github.com/KawenLab/dsh-scholarflow/releases/tag/v0.1.0)。
+
+## 个性化推荐
+
+### 1. 研究方向与领域期刊
+
+在「订阅」的「研究兴趣与领域期刊」中可以创建、启用、暂停和删除多个研究方向。每个方向分别拥有：
+
+- `方向名称`
+- `关键词`（逗号分隔，支持中文和英文）
+- `排除词`
+- `限定期刊/来源名称`（留空表示不限）
+- `权重`（1–5）
+
+内置多模态蛋白、病毒与宿主、生物医学基础模型、单细胞与基因组、AI 方法与 Agent、医学影像、机器人、化学与材料等预设研究方向，可一键添加后继续编辑。也可以输入一段自然语言描述，让 DSH 默认模型提取研究方向；解析结果会先加入可编辑列表。
+
+中文关键词会自动扩展常见英文同义词，例如输入「显微成像」可以匹配 `microscopy`、`microscopic imaging`，输入「蛋白设计」可以匹配 `protein design`、`de novo protein design`、`binder design`。匹配依据是标题和订阅摘要，仍需要回查原文确认科学结论。
+
+### 2. 论文反馈与长期学习
+
+论文卡片提供以下反馈：
+
+| 反馈 | 效果 |
+| --- | --- |
+| `问这篇` | 记录打开行为，形成弱正向信号 |
+| `感兴趣` | 记录正向主题偏好 |
+| `少推这类` | 从标题和摘要提取主题词，降低后续相似论文排序 |
+| `忽略` | 只隐藏当前论文，可在「全部候选」撤销 |
+| `收录到 ReviewLab` | 自动记录较强正向信号并保留摘录 |
+
+反馈会从论文标题与摘要中提取领域词，形成本地反馈画像，并在 45 天时间尺度上衰减。排序时综合研究方向匹配、附加关注词、反馈画像、期刊推荐级别和时效性。对同一来源的偏好只保留小幅影响，避免喜欢一篇 Nature Methods 论文后全部推荐都变成该期刊论文。可在「订阅 → 反馈画像」查看当前学到的高权重词并重置反馈。
+
+### 3. 期刊与栏目偏好
+
+每个订阅来源可以设置推荐级别：
+
+- `普通`：正常参与每日简报
+- `重点`：同等条件下获得小幅加权
+- `仅主题命中`：只有命中研究方向或关注词时才进入每日简报
+- `每周汇总`：不进入每日简报，可在「全部候选」中查看
+
+在每日简报顶部可以选择「聚焦研究方向」。聚焦后只展示命中该方向的论文；切回「全部研究方向」即可恢复综合推荐。所有被过滤或忽略的条目仍能在「全部候选」查看和恢复。
+
+### 4. 兼容旧数据
+
+继续使用同一浏览器站点与地址即可读取原有订阅、专题和历史反馈。旧版的关键词会迁移为「我的研究方向」，旧版的「感兴趣/忽略」会迁移为新的反馈记录，无需手动重建。
+
+## 从一篇 PDF 开始
+
+1. 在「深读」选择 PDF（最大 24 MB）。通过「在侧栏查看 PDF」打开浏览器内置阅读器，点击「提取逐页正文」让 DSH 宿主机上的 Poppler `pdftotext` 解析文字。可在页码下拉列表查找 `ChemProt` 等关键词。
+2. 选择匹配页，核对内容后提问。可以选中表格或正文，点击「仅使用选中文字」。选段最多 2,000 字；长页按 12,000 字切分。发送前可查看具体材料。翻页或切换选段时清空该段临时问答。
+3. 在「关联图表原图」选择 PNG、JPEG 或 WebP，确认原图与图注对应。勾选发送原图后，DSH 会保存该图片为附件并交给声明支持图片的模型。建议图片小于 1.7 MB。只阅读图注时可以直接提问。
+4. 点击「将当前摘录送入收录预览」，将至多 2,000 字写入所选专题。切换页面会清空未保存的临时材料。ReviewLab 中的每条摘录独立参与比较。
+5. 在回答或摘录下展开「导出 Obsidian 草稿」，预览 Markdown 后选择目录并写入，或下载 `.md`。浏览器需要支持目录选择才能直接写入。输出为独立草稿。
+
+### MinerU
+
+支持选择已有 `content_list.json`、包含 `content_list` 和 `images` 的 JSON、Markdown 或 TXT。导入含页码、图注、表格和公式的内容列表时可选择具体片段。含文件名的图片需要手动关联，含内联图像数据的解析结果可直接预览。
+
+「使用本机 MinerU」将选中的 PDF 传给 DSH 宿主机上的 `http://127.0.0.1:8000/file_parse`。需要兼容 `files`、`return_content_list`、`return_images` 的同步 JSON 服务，等待上限为 240 秒，结果上限为 32 MiB。使用新版 ZIP 服务时先解压，导入其中的内容列表或 Markdown。
+
+### Zotero
+
+在运行 DSH 的电脑上启动 Zotero，在设置中启用本地 API。通过「深读 → 从 Zotero 打开」填写个人文库的八位论文主条目 Key。可以打开附件或读取已建立的全文索引，索引文本按片段展示，页码请以原始 PDF 为准。
+
+简报的「问这篇 → 归档到 Zotero」支持核对题名、DOI、可选分类 Key。预览有效期为五分钟。确认写入时请在 Zotero 桌面端完成本地授权。插件只创建书目或给已有条目追加分类，写入后回读核对。若桌面版缺少本地写入 API，请使用 Zotero Connector。一次授权只用于当前操作。写入受阻时先检查 Zotero 再重新查重。
+
+### 评测
+
+「评测」可运行六道 ChemProt 样题，按抽取、模型版本、跨文献比较、材料顺序、缺证、因果问题分别报告结果。每题独立调用一次默认模型。检查选项、来源编号集合及格式，标记越界来源。可导出 JSON 回看题干、原始输出与预期答案。此小样本仅用于核对工作流与模型在这些题上的行为。
 
 ## 第一次使用
 
-1. 在「订阅」勾选期刊或栏目，输入以逗号分隔的优先词和排除词。可添加公开 HTTPS RSS、Atom 或从本地 OPML 合并来源。
-2. 点击「更新简报」。系统按来源抓取最近条目，用 DOI 或链接归并，按优先词、来源反馈和日期排序。点「忽略」后可以在「全部候选」撤销。「感兴趣」会提高该来源的排序权重。
+1. 在「订阅」添加或编辑研究方向，选择期刊或栏目，并设置推荐级别。可添加公开 HTTPS RSS、Atom 或从本地 OPML 合并来源。
+2. 点击「更新简报」。系统按来源抓取最近条目，用 DOI 或链接归并，按研究方向、双语关键词、反馈画像、期刊偏好和日期排序。「感兴趣」「少推这类」「忽略」以及打开/收录行为会影响后续论文排序。
 3. 打开「AI 导读」，点击「生成中文导读」请求模型阅读排序靠前的至多五篇。单击「问这篇」打开临时小窗，核对实际提供的原文材料。点击论文标题打开来源链接。
 4. 选择或新建专题，点击「收录到专题」并确认。也可保存某条回答为摘录。关闭小窗清空临时对话。
 5. 在 ReviewLab 中勾选需要比较的论文。点击「比较证据与分歧」或输入自己的问题。每轮保留来源清单。切换范围时仅续用当前选篇组合的最近两轮。
@@ -43,12 +106,12 @@ dsh --profile scholarflow
 
 ## 数据与运行条件
 
-- 本版使用订阅标题、最多 1,800 字符的订阅摘录和两篇示例的原表摘录。全文、插图与附件可通过原文链接查阅。模型回答中的 `[P1]` 等序号对应本次输入，科学判断需要回查原文。
-- 单次支持 1–12 篇，每个专题保留最近 30 轮对话。主题选择和日常筛选在本地完成。模型请求使用 DSH 默认配置，可能产生相应服务费用。未配置模型时仍可订阅、筛选和收录。
+- 简报使用标题和最多 1,800 字符的订阅摘录。深读按所选材料和片段提问。模型回答中的 `[P1]` 等序号对应本次输入，科学判断需要回查原文。
+- 单次支持 1–12 篇，每个专题保留最近 30 轮对话。研究方向、反馈画像、主题选择和日常排序都在浏览器本地完成。模型请求（包括让 AI 解析研究描述）使用 DSH 默认配置，可能产生相应服务费用；未配置模型时仍可订阅、筛选、反馈和收录。
 - 最多订阅 12 个来源，每源保留最近一次成功返回的前 60 条，单次响应上限 3 MiB。只接受标准 HTTPS 端口的公开域名，宿主需要能解析 IPv4 地址。OPML 上限 500 KB。来源失败时提示并沿用已有缓存。
 - 自动更新默认关闭。开启后，在本地时间 09:00 之后面板运行时每日检查一次，错过时在打开面板后检查。当日已有手动刷新则跳过自动刷新。失败时可手动重试。
 - 订阅、反馈、专题、摘录和专题对话保存于当前浏览器站点的 `localStorage`，同一站点的其他脚本也能访问。清除站点数据会丢失本地记录。建议使用专用浏览器配置及公开文献试用。
-- 宿主只在刷新时请求订阅地址，在用户点选 AI 功能时发送问题、选定材料及相关最近对话给 DSH 配置的模型。订阅地址请使用公开链接。
+- 刷新时请求订阅地址。在用户点选 AI 功能时发送问题、选定材料及相关最近对话给 DSH 配置的模型。PDF 解析、Zotero 和 MinerU 请求由 DSH 宿主机处理。远程使用 DSH 时请留意宿主机所在位置。
 
 ## 卸载与开发
 

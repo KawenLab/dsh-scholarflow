@@ -1,9 +1,9 @@
 {
   "name": "dsh-scholarflow",
-  "version": "0.1.0",
+  "version": "0.3.0-beta.1",
   "repository": {"type":"git","url":"git+https://github.com/KawenLab/dsh-scholarflow.git"},
   "homepage": "https://github.com/KawenLab/dsh-scholarflow",
-  "description": "ScholarFlow for DSH — read RSS and Atom paper briefs, ask about one paper and compare evidence across a ReviewLab collection.",
+  "description": "ScholarFlow for DSH — personalized RSS and Atom literature briefs, single-paper reading and evidence comparison in ReviewLab collections.",
   "type": "module",
   "main": "./index.js",
   "exports": {
@@ -11,7 +11,7 @@
     "./client": "./client.js",
     "./package.json": "./package.json"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "README.md"],
+  "files": ["index.js", "client.js", "library.js", "benchmark.js", "cordis.patch.yml", "README.md"],
   "keywords": ["dsh-plugin", "deepseek-harness", "literature", "rss", "research"],
   "scripts": {"test": "node --test test/*.test.js"},
   "dsh": {
