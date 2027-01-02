@@ -1119,7 +1119,8 @@ window.__ModuleLoader__.load({
             element(Conversation,{key:group.id+JSON.stringify(selected.map(item=>item.id)),papers:selected,history:group.history,
               onAnswer:turn=>editGroup(item=>({...item,history:[...item.history,turn].slice(-30)}))})))
       }
-      function card({paper,reason,feedback:itemFeedback,dailyHidden,hiddenReason}) {
+      function card({paper,reason,feedback,dailyHidden,hiddenReason}) {
+        const itemFeedback = feedback ?? state.feedback?.[baseId(paper.id)]
         const choice = itemFeedback?.choice || null
         const mark = value => change(old => setFeedbackChoice(old, paper, value))
         return element('article',{key:paper.id},
@@ -1151,7 +1152,7 @@ window.__ModuleLoader__.load({
           !all && first.length>0 && element(Digest,{key:JSON.stringify(first.map(item=>[item.id,item.date,item.text])),papers:first}),
           ...visible.slice(0,limit).map(item=>card(item)),visible.length>limit && button('再看 12 篇',()=>setLimit(limit+12)),
           element('details',{open:ranked.length===0},element('summary',null,'公开论文示例 · 2 篇'),
-            ...examples.map(paper=>card({paper,reason:'历史示例 · ChemProt 评测',feedback:null}))))
+            ...examples.map(paper=>card({paper,reason:'历史示例 · ChemProt 评测'}))))
       }
       function reading() {
         const existing=group.papers.some(paper=>paper.id===opened.id)
